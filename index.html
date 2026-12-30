@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ТендерИИ — Анализ тендеров, подготовка заявок и работа с победителями</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='13' font-weight='800' fill='white' text-anchor='middle'%3EТИ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Верхняя панель прототипа -->
+  <div class="demo-bar">
+    <div class="demo-bar__inner">
+      <div class="demo-bar__left">
+        <span class="demo-badge">ДЕМО-ПРОТОТИП</span>
+        <span class="demo-bar__text">Учебные данные · Локальный MVP (Этап 1) + полная схема 5 модулей</span>
+      </div>
+      <div class="demo-bar__actions">
+        <button class="demo-btn demo-btn--accent" id="btn-run-mvp-top">Запустить разбор пакета</button>
+        <button class="demo-btn" id="btn-export-winners-top">Excel по победителям</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Боковая навигация -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand__mark">ТИ</div>
+        <div>
+          <div class="brand__name">ТендерИИ</div>
+          <div class="brand__sub">Тендерный отдел · MVP</div>
+        </div>
+      </div>
+
+      <nav class="nav" role="tablist" aria-label="Разделы системы">
+        <button class="nav__item is-active" data-tab="ingest" role="tab">
+          <span class="nav__num">01</span>
+          <span class="nav__body">
+            <span class="nav__title">Загрузка данных</span>
+            <span class="nav__meta">Этап 1 · локальный MVP</span>
+          </span>
+        </button>
+
+        <button class="nav__item" data-tab="analysis" role="tab">
+          <span class="nav__num">02</span>
+          <span class="nav__body">
+            <span class="nav__title">Поиск и разбор ТЗ</span>
+            <span class="nav__meta">Синонимы · пункты ТЗ</span>
+          </span>
+        </button>
+
+        <button class="nav__item" data-tab="margin" role="tab">
+          <span class="nav__num">03</span>
+          <span class="nav__body">
+            <span class="nav__title">Поставщики и маржа</span>
+            <span class="nav__meta">Расчёт в Python + доставка</span>
+          </span>
+        </button>
+
+        <button class="nav__item" data-tab="bid" role="tab">
+          <span class="nav__num">04</span>
+          <span class="nav__body">
+            <span class="nav__title">Черновик заявки</span>
+            <span class="nav__meta">Документы · контроль</span>
+          </span>
+        </button>
+
+        <button class="nav__item" data-tab="winners" role="tab">
+          <span class="nav__num">05</span>
+          <span class="nav__body">
+            <span class="nav__title">Победители → Excel</span>
+            <span class="nav__meta">Субпоставка и субподряд</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="arch-note">
+          <div class="arch-note__title">Принцип точности</div>
+          <p>ИИ извлекает требования и подбирает синонимы со ссылкой на пункт. Все суммы, доставка и маржа считаются кодом на Python.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Основная область -->
+    <main class="main">
+      <!-- ==================== ВКЛАДКА 1: ЗАГРУЗКА ДАННЫХ (MVP ЭТАП 1) ==================== -->
+      <section class="panel is-active" id="tab-ingest">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Этап 1 · Проверка на локальных учебных данных</div>
+            <h1>Пакетный разбор закупок, ТЗ, каталога и прайсов</h1>
+            <p class="page-lead">
+              На входе — 4 файла из работы тендерного отдела. На выходе — подобранные позиции каталога (включая синонимы),
+              расхождения со ссылками на пункты ТЗ, расчёт закупочной стоимости и список вопросов специалисту.
+            </p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn btn--primary" id="btn-run-pipeline">Запустить ИИ-разбор пакета</button>
+            <button class="btn btn--outline" id="btn-export-mvp-report">Выгрузить отчёт MVP (.xls)</button>
+          </div>
+        </div>
+
+        <!-- 4 входных источника -->
+        <div class="grid-4" id="input-files-grid">
+          <div class="file-card">
+            <div class="file-card__head">
+              <span class="file-tag file-tag--xlsx">XLSX</span>
+              <span class="status-dot status-dot--ok">Загружен</span>
+            </div>
+            <div class="file-card__title">Выгрузка закупок</div>
+            <div class="file-card__name">zakupki_export_2026_12.xlsx</div>
+            <div class="file-card__meta">5 лотов (44-ФЗ и 223-ФЗ) · 14 позиций</div>
+          </div>
+
+          <div class="file-card">
+            <div class="file-card__head">
+              <span class="file-tag file-tag--pdf">PDF / DOCX</span>
+              <span class="status-dot status-dot--ok">Загружен</span>
+            </div>
+            <div class="file-card__title">ТЗ и проекты контрактов</div>
+            <div class="file-card__name">tz_contracts_pack/ (10 файлов)</div>
+            <div class="file-card__meta">184 стр. · индексация по пунктам</div>
+          </div>
+
+          <div class="file-card">
+            <div class="file-card__head">
+              <span class="file-tag file-tag--xlsx">XLSX</span>
+              <span class="status-dot status-dot--ok">Загружен</span>
+            </div>
+            <div class="file-card__title">Каталог номенклатуры</div>
+            <div class="file-card__name">catalog_electro_1840_sku.xlsx</div>
+            <div class="file-card__meta">1 840 SKU · характеристики + ГИСП</div>
+          </div>
+
+          <div class="file-card">
+            <div class="file-card__head">
+              <span class="file-tag file-tag--xlsx">XLSX / PDF</span>
+              <span class="status-dot status-dot--ok">Загружен</span>
+            </div>
+            <div class="file-card__title">Предложения поставщиков</div>
+            <div class="file-card__name">suppliers_offers_dec.xlsx</div>
+            <div class="file-card__meta">3 поставщика · цены, сроки, логистика</div>
+          </div>
+        </div>
+
+        <!-- Интерактивный лог пайплайна + KPI -->
+        <div class="grid-2-uneven">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h2>Ход локальной обработки</h2>
+                <p class="muted">Показывает, как данные проходят через Python-парсер, гибридный поиск и проверку ТЗ</p>
+              </div>
+              <span class="badge badge--teal" id="pipeline-state-badge">Готово · 5 закупок разобрано</span>
+            </div>
+            <div class="pipeline-steps" id="pipeline-steps"></div>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h2>Сводка по учебному пакету</h2>
+                <p class="muted">Распределение 5 закупок после анализа</p>
+              </div>
+            </div>
+            <div class="kpi-stack" id="mvp-kpis"></div>
+            <div class="callout callout--teal" style="margin-top: 14px;">
+              <strong>Быстрый переход к примеру расхождения:</strong>
+              посмотрите лот <code>0373100048226000142</code> — система нашла «Аппарат защиты 63А» по синониму,
+              поймала требование ≥10 кА в <code>ТЗ п. 3.4.2</code> и заменила базовый автомат, чтобы заявку не отклонили.
+              <div style="margin-top: 10px;">
+                <button class="btn btn--sm btn--primary" data-jump-tender="t1" data-jump-tab="analysis">Открыть разбор лота →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Сводная таблица результатов Этапа 1 -->
+        <div class="card">
+          <div class="card__head">
+            <div>
+              <h2>Выход первой версии: реестр разобранных закупок</h2>
+              <p class="muted">Нажмите на любую строку, чтобы перейти к сопоставлению ТЗ, расчёту закупочной стоимости и вопросам</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="mvp-summary-table">
+              <thead>
+                <tr>
+                  <th>№ закупки / Площадка</th>
+                  <th>Предмет и заказчик</th>
+                  <th class="num">НМЦК</th>
+                  <th class="num">Закупка + доставка</th>
+                  <th>Решение ИИ</th>
+                  <th>Ключевая находка (пункт документа)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 2: ПОИСК ЗАКУПОК И РАЗБОР ТЗ ==================== -->
+      <section class="panel" id="tab-analysis">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Модули 1 и 2 · Семантический поиск + аудит ТЗ и контракта</div>
+            <h1>Сопоставление номенклатуры и расхождения по пунктам</h1>
+            <p class="page-lead">
+              Система ищет закупки даже при других формулировках товара, сверяет технические и контрактные требования с каталогом
+              и показывает точную цитату документа по клику на пункт.
+            </p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn btn--outline" id="btn-export-tender-xls">Скачать разбор лота (.xls)</button>
+          </div>
+        </div>
+
+        <!-- Панель поиска и фильтра -->
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="text" id="tender-search" class="input" placeholder="Семантический поиск: например «выключатель», «шкаф», «кабель», «СРО», «ГИСП»...">
+            <div class="search-chips">
+              <span class="muted">Попробуйте запрос:</span>
+              <button class="chip" data-search="выключатель">выключатель</button>
+              <button class="chip" data-search="шкаф">шкаф</button>
+              <button class="chip" data-search="кабель">кабель</button>
+              <button class="chip" data-search="СРО">СРО</button>
+              <button class="chip" data-search="">сбросить</button>
+            </div>
+          </div>
+          <div class="filter-group" id="decision-filters">
+            <button class="filter-btn is-active" data-filter="all">Все (5)</button>
+            <button class="filter-btn" data-filter="participate">Участвуем (2)</button>
+            <button class="filter-btn" data-filter="winner_lead">Победителю (2)</button>
+            <button class="filter-btn" data-filter="reject">Отказ (1)</button>
+          </div>
+        </div>
+
+        <div class="analysis-layout">
+          <!-- Список закупок -->
+          <div class="tender-list" id="tender-list"></div>
+
+          <!-- Детальный разбор выбранной закупки -->
+          <div class="tender-detail" id="tender-detail"></div>
+        </div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 3: ПОСТАВЩИКИ И РАСЧЁТ МАРЖИ ==================== -->
+      <section class="panel" id="tab-margin">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Модуль 3 · Сравнение поставщиков и экономика участия</div>
+            <h1>Выбор поставщика и расчёт маржи при снижении цены</h1>
+            <p class="page-lead">
+              Сравнение предложений с проверкой сроков поставки по контракту и реестра РФ.
+              Все расчёты маржи, доставки, обеспечения и точки безубыточности выполняются детерминированным кодом.
+            </p>
+          </div>
+          <div class="page-head__actions">
+            <label class="select-inline">
+              <span>Закупка:</span>
+              <select id="margin-tender-select" class="select"></select>
+            </label>
+          </div>
+        </div>
+
+        <div id="margin-workspace"></div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 4: ЧЕРНОВИК ЗАЯВКИ И ДОКУМЕНТЫ ==================== -->
+      <section class="panel" id="tab-bid">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Модуль 4 · Подготовка заявки + контроль специалиста</div>
+            <h1>Черновик заявки и проверка комплектности документов</h1>
+            <p class="page-lead">
+              Система собирает черновик на основе утверждённого подбора и отмечает недостающие документы со ссылкой на пункты ТЗ.
+              Утверждение и финальная проверка остаются за специалистом.
+            </p>
+          </div>
+          <div class="page-head__actions">
+            <label class="select-inline">
+              <span>Закупка:</span>
+              <select id="bid-tender-select" class="select"></select>
+            </label>
+            <button class="btn btn--outline" id="btn-download-bid">Скачать черновик (.doc)</button>
+          </div>
+        </div>
+
+        <div id="bid-workspace"></div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 5: ПОБЕДИТЕЛИ ЛОТОВ -> EXCEL ==================== -->
+      <section class="panel" id="tab-winners">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Модуль 5 · Поиск заказов у победителей тендеров</div>
+            <h1>Реестр победителей с аргументацией предложения</h1>
+            <p class="page-lead">
+              По лотам, где вы не участвовали сами (крупный генподряд, нет допуска СРО или опыта по ПП № 2571), система находит победителя,
+              вытаскивает профильные позиции из сметы ТЗ и формирует готовый Excel-список для отдела продаж.
+            </p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn btn--primary" id="btn-export-winners-xls">Выгрузить в Excel (.xls)</button>
+            <button class="btn btn--outline" id="btn-export-winners-csv">Скачать CSV</button>
+          </div>
+        </div>
+
+        <div class="grid-4" id="winners-kpis"></div>
+
+        <div class="card">
+          <div class="card__head">
+            <div>
+              <h2>Компании-победители в работе</h2>
+              <p class="muted">Статус можно менять прямо в таблице; нажмите «Письмо / КП», чтобы увидеть готовый черновик обращения</p>
+            </div>
+            <div class="filter-group" id="winners-filters">
+              <button class="filter-btn is-active" data-wfilter="all">Все компании</button>
+              <button class="filter-btn" data-wfilter="new">Новые</button>
+              <button class="filter-btn" data-wfilter="draft">КП готово</button>
+              <button class="filter-btn" data-wfilter="sent">Отправлено</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="winners-table">
+              <thead>
+                <tr>
+                  <th>Победитель и ИНН</th>
+                  <th>Закупка и объект</th>
+                  <th>Что предложить (из ТЗ)</th>
+                  <th>Почему это актуально победителю</th>
+                  <th class="num">Потенциал</th>
+                  <th>Статус</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Модальное окно: инспектор пункта документа / письмо победителю -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal__head">
+        <div>
+          <div class="eyebrow" id="modal-eyebrow">Источник документа</div>
+          <h3 id="modal-title">Цитата пункта</h3>
+        </div>
+        <button class="modal__close" id="modal-close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal__body" id="modal-body"></div>
+      <div class="modal__foot" id="modal-foot">
+        <button class="btn btn--outline" id="modal-ok">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Тост-уведомление -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
